@@ -2,9 +2,9 @@ TARGET	= rtos.elf
 
 PORT	= /dev/ttyUSB0
 BAUDRATE= 115200
-ESPTOOL	= esptool.py
+ESPTOOL	?= esptool.py
 
-CC_DIR	= ${HOME}/.esp/tools/xtensa-lx106-elf/bin
+CC_DIR	?= ${HOME}/.esp/tools/xtensa-lx106-elf/bin
 OBJDUMP	= $(CC_DIR)/xtensa-lx106-elf-objdump
 CC	= $(CC_DIR)/xtensa-lx106-elf-gcc
 CXX	= $(CC_DIR)/xtensa-lx106-elf-g++
@@ -90,7 +90,7 @@ $(OBJDIR): $(ODIR)
 $(ODIR):
 	@mkdir -p $(ODIR)
 
-.PHONY: all re clean flash monitor serial dump
+.PHONY: all re clean flash monitor serial dump tests emu-tests clean_tests
 
 flash: $(ODIR)/$(TARGET)-0x00000.bin
 	$(ESPTOOL) -c esp8266 -p $(PORT) -b $(BAUDRATE) \
@@ -154,6 +154,21 @@ $(TOBJDIR):
 
 tests: $(TOBJDIR) $(TDIR)/$(TTARGET)
 	$(TDIR)/$(TTARGET)
+
+EDIR	:= $(TDIR)/emu
+EBUILD	:= $(ODIR)/emu
+ETESTS	= $(patsubst $(EDIR)/%.c,$(EBUILD)/%.elf,$(wildcard $(EDIR)/test_*.c))
+
+# Note: The library is cleaned first since its objects do not track header changes.
+emu-tests:
+	$(MAKE) clean
+	$(MAKE) $(OBJDIR) $(ODIR)/$(TARGET)
+	mkdir -p $(EBUILD)
+	$(MAKE) $(ETESTS)
+	CC_DIR=$(CC_DIR) sh $(EDIR)/run_tests.sh $(ODIR)/$(TARGET) $(ETESTS)
+
+$(EBUILD)/%.elf: $(EDIR)/%.c $(EDIR)/emu_lib.h start.c
+	$(CC) $(CFLAGS) $(INC) $(LFLAGS) -o $@ start.c $< -L./lib -lrtos
 
 clean_tests:
 	rm -rf $(TOBJDIR) $(TDIR)/$(TTARGET)

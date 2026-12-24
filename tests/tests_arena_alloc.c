@@ -55,10 +55,25 @@ tests_arena_alloc_pop_bigger_mark()
 	assert(arena_delete(arena));
 }
 
+INTERNAL void
+tests_arena_alloc_bounds(void)
+{
+	Arena*	arena = arena_new();
+	u32	capacity = (uptr)arena->end - (uptr)arena->start;
+
+	assert(!arena_push(arena, capacity + 1));
+	assert(!arena_push(arena, 0xFFFFFFFF));
+	assert(arena->sp == 0);
+	assert(arena_push(arena, capacity));
+	assert(!arena_push(arena, 1));
+	assert(arena_delete(arena));
+}
+
 void
 tests_arena_alloc(void)
 {
 	tests_arena_alloc_basic_cycle();
 	tests_arena_alloc_null_push();
 	tests_arena_alloc_pop_bigger_mark();
+	tests_arena_alloc_bounds();
 }

@@ -1,5 +1,6 @@
 #include "esp8266.h"
 #include "multitasking.h"
+#include "memory.h"
 
 #define MAIN_STACK_SIZE	(0x1000 / sizeof(u32))
 
@@ -20,6 +21,7 @@ call_user_start1()
  	ets_update_cpu_frequency(CPU_FREQ_MHZ);
 
 	for (u32* addr = &_bss_start; addr < &_bss_end; addr++) *addr = 0;
+	memory_init();
 
 	PIN_PULLUP_DISABLE(PERI_IO_MUX_U0TXD_U);
 	PIN_FUNC_SELECT(PERI_IO_MUX_U0TXD_U, 0);

@@ -8,17 +8,21 @@
 #define DISABLE_INTERRUPTS()
 #define HALT()
 #else
-#define DISABLE_INTERRUPTS()	asm volatile ("rsil a0, 15")
+#define DISABLE_INTERRUPTS()	asm volatile ("rsil a0, 15" ::: "a0", "memory")
 #define HALT()			asm volatile ("waiti 0")
 #endif
 
+/* Note: The layout must match the XT_STK_* offsets in context_switch.S. */
 typedef struct
 {
+	u32	exit;
+	u32	entry;		// Address the task resumes at
+	u32	ps;
 	u32	a[16];
 	u32	sar;
-	u32	entry;
-	u32	ps;
 } task_stack_frame;
+
+_Static_assert(sizeof(task_stack_frame) == 80, "frame size differs from context_switch.S");
 
 typedef enum
 {
