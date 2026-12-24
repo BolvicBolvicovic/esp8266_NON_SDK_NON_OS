@@ -95,8 +95,11 @@ INTERNAL inline u8*
 arena_push(Arena* arena, u32 object_size)
 {
 	if (!arena || !object_size) return 0;
+	u32	available = (uptr)arena->end - (uptr)arena->start - arena->sp;
+	// Note: Checked before and after aligning, since ALIGN_UP_4 can wrap to 0.
+	if (object_size > available) return 0;
 	object_size = ALIGN_UP_4(object_size);
-	if (object_size >= (uptr)arena->end - arena->sp) return 0;
+	if (object_size > available) return 0;
 	
 	u8*	res = arena->start + arena->sp;
 

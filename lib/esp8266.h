@@ -566,7 +566,7 @@ extern void	_xtos_return_from_exc(void);
  * On success: returns the previous handler pointer.
  * On error (if cause <= 64): returns 0.
  * */
-extern void*	_xtos_set_exception_handler(u32 cause, void (*handler)(u32* stack_frame, u32 cause);
+extern void*	_xtos_set_exception_handler(u32 cause, void (*handler)(u32* stack_frame, u32 cause));
 
 /* Name: _xtos_set_interrupt_handler
  * Address: 0x4000bd70
@@ -1536,7 +1536,7 @@ extern char*	strstr(const char* haystack, const char* needle);
  * On success: returns a pointer to the newly allocated memory.
  * On error: returns 0.
  * */
-extern void*	mem_calloc(u32 n_elements, u32, element_size);
+extern void*	mem_calloc(u32 n_elements, u32 element_size);
 
 /* Name: mem_malloc
  * Address: 0x40001b40

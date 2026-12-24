@@ -1,6 +1,6 @@
 ARCHIVE	= librtos
 
-CC_DIR	= ${HOME}/.esp/tools/xtensa-lx106-elf/bin
+CC_DIR	?= ${HOME}/.esp/tools/xtensa-lx106-elf/bin
 CC	= $(CC_DIR)/xtensa-lx106-elf-gcc
 AR	= $(CC_DIR)/xtensa-lx106-elf-ar
 

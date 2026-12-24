@@ -43,7 +43,6 @@ esp8266_NON_SDK_NON_OS/
 │   └── main.c                  # User application code
 ├── start.c                     # Basic system initialization
 ├── Makefile                    # Build, flash, and monitor automation
-├── build_toolchain.py          # Toolchain setup script
 ├── tests/                      # Tests folder
 └── README.md                   # This file
 ```
@@ -53,6 +52,7 @@ esp8266_NON_SDK_NON_OS/
 - **ESP8266 Xtensa toolchain** (`xtensa-lx106-elf-gcc`)
 - **esptool.py** for flashing
 - **Python 3.x**
+- **qemu-system-xtensa** for the emulator tests
 - Serial terminal (optional, for monitoring)
 
 ## Documentation Instructions
@@ -79,13 +79,15 @@ Meaning that if you do not understand an abbreviation in a function's documentat
 
 ### 1. Install Toolchain
 
-*Toolchain script does not exist yet.*
+On Ubuntu 24.04:
 
 ```bash
-python3 build_toolchain.py
+sudo apt-get install gcc-xtensa-lx106 qemu-system-misc gcc-multilib
+pip install esptool
+make CC_DIR=/usr/bin
 ```
 
-This script will download and configure the Xtensa toolchain for ESP8266 development.
+`CC_DIR` defaults to `~/.esp/tools/xtensa-lx106-elf/bin` if you installed the toolchain there.
 
 ### 2. Build
 
@@ -97,6 +99,13 @@ make
 
 ```bash
 make flash
+```
+
+### Tests
+
+```bash
+make tests                      # Unit tests on your computer
+make emu-tests CC_DIR=/usr/bin  # Real Xtensa build in QEMU, no board needed
 ```
 
 ### 4. Monitor
